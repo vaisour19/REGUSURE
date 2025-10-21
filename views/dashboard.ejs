@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Dashboard</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+  <style>
+    :root {
+      --primary-color: #007aff;
+      --primary-hover: #0056b3;
+      --bg-color: #f4f7f9;
+      --sidebar-bg: #ffffff;
+      --card-bg: #ffffff;
+      --text-color: #1a1a1a;
+      --text-color-light: #5a5a5a;
+      --border-color: #e1e4e8;
+      --danger-color: #dc3545;
+      --danger-hover: #c82333;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.04);
+      --shadow-md: 0 4px 10px rgba(0, 0, 0, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      font-size: 16px;
+    }
+
+    .container {
+      display: flex;
+      height: 100vh;
+    }
+
+    /* === Sidebar === */
+    .sidebar {
+      width: 240px;
+      background-color: var(--sidebar-bg);
+      padding: 24px;
+      border-right: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .sidebar h2 {
+        font-size: 1.5rem;
+        margin-bottom: 2rem;
+        color: var(--primary-color);
+    }
+
+    .sidebar-nav button {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      margin-bottom: 8px;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      background-color: transparent;
+      color: var(--text-color-light);
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.2s, color 0.2s;
+      text-align: left;
+      font-size: 1rem;
+    }
+
+    .sidebar-nav button:hover {
+      background-color: var(--bg-color);
+      color: var(--text-color);
+    }
+    
+    .sidebar-nav button.active {
+        background-color: var(--primary-color);
+        color: white;
+    }
+    
+    .sidebar-footer {
+        margin-top: auto;
+    }
+
+    /* === Main Content === */
+    .main {
+      flex: 1;
+      padding: 32px 40px;
+      overflow-y: auto;
+    }
+    
+    .main-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 32px;
+    }
+
+    .logout {
+      background: var(--danger-color);
+      color: white;
+      border: none;
+      padding: 10px 16px;
+      cursor: pointer;
+      border-radius: 8px;
+      font-weight: 600;
+      transition: background-color 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .logout:hover {
+      background-color: var(--danger-hover);
+    }
+
+    .search-form {
+      position: relative;
+    }
+
+    .search-form input[type="text"] {
+      padding: 12px 16px 12px 40px; /* Space for icon */
+      width: 320px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      font-size: 1rem;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    
+    .search-form input[type="text"]:focus {
+        outline: none;
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.2);
+    }
+    
+    .search-form .search-icon {
+        position: absolute;
+        left: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #999;
+    }
+
+    .action-bar {
+      margin-bottom: 24px;
+    }
+
+    .btn {
+      padding: 10px 18px;
+      border-radius: 8px;
+      background-color: var(--primary-color);
+      color: white;
+      border: none;
+      cursor: pointer;
+      margin-right: 12px;
+      transition: all 0.2s ease;
+      font-weight: 600;
+      font-size: 0.95rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn:hover {
+      background-color: var(--primary-hover);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+    
+    .btn-secondary {
+        background-color: var(--card-bg);
+        color: var(--text-color);
+        border: 1px solid var(--border-color);
+    }
+    
+    .btn-secondary:hover {
+        background-color: var(--bg-color);
+        border-color: #aaa;
+    }
+
+    /* === Document List === */
+    .documents-card {
+      background: var(--card-bg);
+      padding: 24px;
+      border-radius: 12px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border-color);
+      margin-bottom: 24px;
+    }
+
+    .documents-card h3 {
+      margin-top: 0;
+      font-size: 1.25rem;
+      font-weight: 600;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 16px;
+      margin-bottom: 8px;
+    }
+
+    .doc-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 8px;
+      border-bottom: 1px solid var(--border-color);
+      font-size: 1rem;
+      transition: background-color 0.2s, opacity 0.3s;
+      border-radius: 6px;
+    }
+    .doc-row:hover {
+        background-color: var(--bg-color);
+    }
+
+    .doc-row:last-child {
+      border-bottom: none;
+    }
+    
+    .doc-info {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+    .doc-info i {
+        color: var(--primary-color);
+    }
+
+    .doc-row a {
+      color: var(--text-color);
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .doc-row a:hover {
+      text-decoration: underline;
+      color: var(--primary-color);
+    }
+    
+    .doc-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .doc-date {
+        color: var(--text-color-light);
+        font-size: 0.9rem;
+        margin-right: 8px;
+    }
+    
+    .btn-edit {
+        color: var(--text-color-light);
+        font-size: 0.9rem;
+        padding: 4px 8px;
+        border-radius: 4px;
+        text-decoration: none;
+    }
+    .btn-edit:hover {
+        color: var(--primary-color);
+        background-color: #e7f3ff;
+    }
+    
+    .btn-delete {
+        background: transparent;
+        border: none;
+        color: var(--text-color-light);
+        cursor: pointer;
+        font-size: 0.9rem;
+        padding: 4px 8px;
+        border-radius: 4px;
+    }
+    .btn-delete:hover {
+        color: var(--danger-color);
+        background-color: #ffebee;
+    }
+
+    .no-results {
+        padding: 40px;
+        text-align: center;
+        color: var(--text-color-light);
+        background-color: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+    }
+
+    /* === Modal === */
+    #modal-backdrop {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0,0,0,0.5);
+        z-index: 998;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+    #addModal {
+      display: none;
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.95);
+      background: white;
+      padding: 28px;
+      border-radius: 12px;
+      box-shadow: var(--shadow-md);
+      z-index: 999;
+      width: 400px;
+      opacity: 0;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    #addModal h3 {
+      margin-top: 0;
+      margin-bottom: 24px;
+      font-size: 1.4rem;
+    }
+
+    #addModal label {
+        display: block;
+        font-weight: 500;
+        margin-bottom: 6px;
+        font-size: 0.9rem;
+    }
+
+    #addModal input, #addModal select {
+      width: 100%;
+      margin-bottom: 16px;
+      padding: 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      font-size: 1rem;
+    }
+    
+    #addModal .modal-actions {
+        margin-top: 16px;
+        display: flex;
+        justify-content: flex-end;
+    }
+
+    #addModal button {
+      margin-left: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="sidebar">
+        <h2>DocuManager</h2>
+        <nav class="sidebar-nav">
+          <button class="active" onclick="location.href='/dashboard'"><i class="fa-solid fa-table-columns"></i> Dashboard</button>
+          <button onclick="location.href='/'"><i class="fa-solid fa-house"></i> Home</button>
+        </nav>
+        <div class="sidebar-footer">
+             <button class="logout" onclick="location.href='/logout'"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
+        </div>
+    </div>
+
+    <div class="main">
+      <div class="main-header">
+          <form class="search-form" action="/search" method="get">
+            <i class="fa-solid fa-magnifying-glass search-icon"></i>
+            <input
+              type="text"
+              name="q"
+              placeholder="Search documents..."
+              value="<%= searchTerm || '' %>"
+            />
+          </form>
+      </div>
+
+      <div class="action-bar">
+        <button class="btn" onclick="openDialog()"><i class="fa-solid fa-plus"></i> Add Document</button>
+      </div>
+
+      <%# --- MODIFICATION START: Only render content if a search was performed --- %>
+      <% if (searchTerm) { %>
+        <% if (groupedDocuments && Object.keys(groupedDocuments).length > 0) { %>
+          <% let found = false; %>
+          <% Object.entries(groupedDocuments).forEach(([category, docs]) => { %>
+            <% if (docs.length > 0) { found = true; } %>
+            <% if (docs.length > 0) { %>
+              <div class="documents-card">
+                <h3><%= category %></h3>
+                <% docs.forEach(doc => { %>
+                  <div class="doc-row">
+                    <div class="doc-info">
+                      <i class="fa-regular fa-file-lines"></i>
+                      <a href="/docs/view/<%= doc.filePath %>" target="_blank" rel="noopener noreferrer">
+                        <%= doc.name %>
+                      </a>
+                    </div>
+
+                    <div class="doc-actions">
+                        <span class="doc-date"><%= doc.date %></span>
+                        
+                        <a href="/docs/edit/<%= doc.filePath %>" class="btn-edit" title="Edit">
+                            <i class="fa-solid fa-pen"></i>
+                        </a>
+                        
+                        <button type="button" class="btn-delete delete-btn" title="Delete" data-filepath="<%= doc.filePath %>">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </div>
+
+                  </div>
+                <% }) %>
+              </div>
+            <% } %>
+          <% }) %>
+
+          <% if (!found) { %>
+            <div class="no-results">No documents found for "<%= searchTerm %>".</div>
+          <% } %>
+        <% } else { %>
+          <div class="no-results">No documents found for "<%= searchTerm %>".</div>
+        <% } %>
+      <% } %>
+      <%# --- MODIFICATION END --- %>
+
+    </div>
+  </div>
+
+  <div id="modal-backdrop"></div>
+  <div id="addModal">
+    <h3>Add New Document</h3>
+    <form action="/docs/add" method="post" enctype="multipart/form-data">
+      <label for="docName">Document Name:</label>
+      <input type="text" id="docName" name="name" required />
+
+      <label for="docDate">Date:</label>
+      <input type="text" id="docDate" name="date" placeholder="YYYY-MM" required />
+
+      <label for="docCategory">Category:</label>
+      <select id="docCategory" name="category" required>
+        <option value="Standards">Standards</option>
+        <option value="Implementation Guidelines">Implementation Guidelines</option>
+        <option value="Policies / Procedures">Policies / Procedures</option>
+        <option value="Templates">Templates</option>
+      </select>
+
+      <label for="docFile">Upload File:</label>
+      <input type="file" id="docFile" name="file" required />
+
+      <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" onclick="closeDialog()">Cancel</button>
+          <button type="submit" class="btn">Upload</button>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    // --- Modal Logic ---
+    const modal = document.getElementById("addModal");
+    const backdrop = document.getElementById("modal-backdrop");
+
+    function openDialog() {
+      modal.style.display = "block";
+      backdrop.style.display = "block";
+      setTimeout(() => {
+        modal.style.opacity = 1;
+        modal.style.transform = "translate(-50%, -50%) scale(1)";
+        backdrop.style.opacity = 1;
+      }, 10);
+    }
+    
+    function closeDialog() {
+      modal.style.opacity = 0;
+      modal.style.transform = "translate(-50%, -50%) scale(0.95)";
+      backdrop.style.opacity = 0;
+      setTimeout(() => {
+        modal.style.display = "none";
+        backdrop.style.display = "none";
+      }, 300); // Match transition duration
+    }
+
+    // --- Delete Logic ---
+    document.querySelectorAll('.delete-btn').forEach(button => {
+      button.addEventListener('click', function(event) {
+        const filePath = this.dataset.filepath;
+
+        if (confirm('Are you sure you want to delete this file?')) {
+          fetch(`/docs/delete/${encodeURIComponent(filePath)}`, {
+            method: 'DELETE',
+          })
+          .then(response => response.json()) // Expect a JSON response from the server
+          .then(data => {
+            if (data.success) {
+              // On success, remove the element from the page
+              const docRow = this.closest('.doc-row');
+              if (docRow) {
+                docRow.style.opacity = '0'; // Fade out
+                setTimeout(() => docRow.remove(), 300); // Remove after fade
+              }
+            } else {
+              // If the server responded with an error, show an alert
+              alert(data.message || 'Error: Could not delete the file.');
+            }
+          })
+          .catch(error => {
+            // Handle network errors
+            console.error('Fetch error:', error);
+            alert('A network error occurred. Please try again.');
+          });
+        }
+      });
+    });
+  </script>
+</body>
+</html>
